@@ -1,0 +1,5 @@
+# Template only. Create an untracked .dev.vars for Wrangler preview.
+ADMIN_AUTH_MODE="password"
+# Use npm run admin:credentials to create a private password and matching hash.
+ADMIN_PASSWORD_HASH="REPLACE_WITH_GENERATED_PASSWORD_HASH"
+ADMIN_SESSION_SECRET="REPLACE_WITH_GENERATED_RANDOM_SESSION_SECRET"

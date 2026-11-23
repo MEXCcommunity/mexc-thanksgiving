@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0057ff">
+  <title>MEXC 感恩节活动后台</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.2 7a8 8 0 0 1 13.3-2L20 7M4 17l1.5 2A8 8 0 0 0 18.8 17"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M2 21v-4a6 6 0 0 1 12 0v4m1-18a3 3 0 0 1 0 6m2 3a5 5 0 0 1 5 5v4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M9 3h6v6c0 2 5 3 5 7v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4c0-4 5-5 5-7V3Zm0 3h6M9 16h6"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+  </defs></svg>
+
+  <header class="site-header">
+    <a class="brand" href="/admin" aria-label="MEXC 活动后台首页"><img src="/assets/mexc-logo-blue.png" width="1089" height="404" alt="MEXC"></a>
+    <div class="header-title"><strong>感恩节活动后台</strong><span>BETTER IS BUILT. TOGETHER.</span></div>
+    <div class="header-actions"><a href="/" target="_blank" rel="noopener noreferrer">查看活动页</a><span id="current-user" class="current-user" hidden></span><a id="sign-out" href="/admin" target="_top" hidden>退出登录</a></div>
+  </header>
+
+  <main>
+    <section id="access-state" class="access-state" aria-labelledby="access-title">
+      <div class="access-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <p class="eyebrow">MEXC CAMPAIGN OPERATIONS</p><h1 id="access-title">正在确认后台访问权限</h1><p id="access-description">完整数据表仅供已获授权的活动管理者查看。</p>
+      <div class="access-actions"><a class="button primary" id="sign-in" href="/admin" target="_top" hidden>返回后台登录</a><button class="button secondary" id="retry-auth" hidden>重新检查</button></div>
+      <p id="access-error" class="error-text" role="status" hidden></p>
+    </section>
+
+    <div id="dashboard" class="dashboard" hidden>
+      <aside class="sidebar" aria-label="数据表导航">
+        <p class="eyebrow">数据管理</p>
+        <nav id="dataset-nav" class="dataset-nav" aria-label="选择数据表">
+          <button class="dataset-tab active" data-dataset="participants" aria-current="page"><svg class="icon"><use href="#i-users"/></svg><span>参与记录</span></button>
+          <button class="dataset-tab" data-dataset="letters"><svg class="icon"><use href="#i-mail"/></svg><span>团队感谢信</span><span class="nav-count" data-count="letters">—</span></button>
+          <button class="dataset-tab" data-dataset="bottles"><svg class="icon"><use href="#i-bottle"/></svg><span>漂流瓶留言</span><span class="nav-count" data-count="bottles">—</span></button>
+          <button class="dataset-tab" data-dataset="events"><svg class="icon"><use href="#i-activity"/></svg><span>互动记录</span><span class="nav-count" data-count="events">—</span></button>
+          <button class="dataset-tab" data-dataset="audit"><svg class="icon"><use href="#i-shield"/></svg><span>后台操作日志</span></button>
+        </nav>
+        <div class="sidebar-note"><svg class="icon"><use href="#i-shield"/></svg><p>管理者专属数据区</p><span>所有表格与导出请求都会检查登录权限。</span></div>
+      </aside>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading"><div><p class="eyebrow">THANKSGIVING 2026</p><h1 id="workspace-title">活动数据总览</h1><p class="page-description">查看真实提交、完整记录与审核状态。</p></div><button class="button secondary" id="refresh-all"><svg class="icon"><use href="#i-refresh"/></svg><span>刷新数据</span></button></div>
+        <div class="read-status"><span class="connection-label" id="connection-label">正在读取服务器数据</span><span id="last-refreshed">尚未读取</span></div>
+        <div id="summary-error" class="notice error-notice" role="status" hidden></div>
+
+        <div class="summary-grid" aria-label="活动统计">
+          <article class="metric"><span>参与浏览器</span><strong data-metric="participants">—</strong><small>按活动参与记录统计</small></article>
+          <article class="metric"><span>已领取感谢信</span><strong data-metric="letters">—</strong><small>所有产品团队合计</small></article>
+          <article class="metric"><span>已提交漂流瓶</span><strong data-metric="bottles">—</strong><small>包含全部审核状态</small></article>
+          <article class="metric accent-metric"><span>待审核留言</span><strong data-metric="pending">—</strong><small>审核通过后进入公开海洋</small></article>
+          <article class="metric"><span>漂流瓶打开次数</span><strong data-metric="opened">—</strong><small>包含重复打开</small></article>
+          <article class="metric"><span>分享点击</span><strong data-metric="shareClicks">—</strong><small>打开分享草稿，不代表发帖成功</small></article>
+        </div>
+
+        <div class="overview-row"><section class="overview-card" aria-labelledby="products-title"><div class="section-heading"><h2 id="products-title">感谢信产品分布</h2><span>按领取记录</span></div><div id="product-breakdown" class="product-breakdown"><p class="muted">等待服务器数据</p></div></section><section class="overview-card status-overview" aria-labelledby="status-title"><div class="section-heading"><h2 id="status-title">留言审核状态</h2></div><div id="status-breakdown" class="status-breakdown"><p class="muted">等待服务器数据</p></div><button class="text-button" id="open-pending">查看待审核留言</button></section></div>
+
+        <section class="records-card" aria-labelledby="table-title">
+          <div class="records-heading"><div><div class="table-kicker"><svg class="icon"><use href="#i-table"/></svg><span id="dataset-key">participants</span></div><h2 id="table-title">参与记录</h2><p id="table-description">查看活动参与浏览器、首次参与和最近活跃记录。包含仅访问尚未参与的记录；首次参与时间为空表示尚未参与。</p></div><a class="button primary" id="export-csv" href="/api/admin/export?dataset=participants" download aria-disabled="true"><svg class="icon"><use href="#i-download"/></svg><span>导出全部筛选结果</span></a></div>
+
+          <form id="filter-form" class="filter-form" novalidate>
+            <div class="filter-search"><label for="filter-query">搜索</label><div class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="filter-query" name="q" type="search" maxlength="200" placeholder="搜索参与记录 ID"></div></div>
+            <div id="product-filter" class="filter-field"><label for="filter-product">产品</label><select id="filter-product" name="product"><option value="">全部产品</option><option value="futures">合约 · Futures</option><option value="spot">现货 · Spot</option><option value="earn">理财 · Earn</option><option value="vvip">VVIP</option><option value="ai">AI</option><option value="referral">人人代理 · Referral</option></select></div>
+            <div id="status-filter" class="filter-field" hidden><label for="filter-status">审核状态</label><select id="filter-status" name="status" disabled><option value="">全部状态</option><option value="pending">待审核</option><option value="published">已发布</option><option value="hidden">已隐藏</option><option value="rejected">已拒绝</option></select></div>
+            <div class="filter-field"><label for="filter-from">开始日期 <span>北京时间</span></label><input id="filter-from" name="from" type="date"></div>
+            <div class="filter-field"><label for="filter-to">结束日期 <span>北京时间</span></label><input id="filter-to" name="to" type="date"></div>
+            <div id="participant-filter" class="filter-field participant-filter"><label for="filter-participant">参与记录 ID</label><input id="filter-participant" name="participant_id" type="text" maxlength="100" placeholder="可选，查看同一参与者的记录"></div>
+            <div class="filter-buttons"><button class="button secondary" type="button" id="clear-filters">清空筛选</button><button class="button primary" type="submit"><svg class="icon"><use href="#i-search"/></svg>应用筛选</button></div>
+            <p id="filter-error" class="error-text" role="status" hidden></p>
+          </form>
+
+          <div class="table-toolbar"><p id="results-description" role="status">正在读取记录</p><details class="column-picker" id="column-picker"><summary><svg class="icon"><use href="#i-sliders"/></svg>显示字段</summary><div class="column-picker-panel"><p>字段显示只影响表格预览，详情和 CSV 保留全部业务字段。</p><div id="column-options"></div><button id="show-all-columns" class="text-button" type="button">显示全部字段</button></div></details></div>
+          <div id="table-error" class="notice error-notice" role="status" hidden></div>
+          <div class="table-scroll" id="table-scroll" tabindex="0" role="region" aria-label="完整记录表，可横向滚动"><table id="records-table"><caption class="sr-only" id="table-caption">参与记录完整数据表</caption><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+          <div id="empty-state" class="empty-state" hidden><svg class="icon"><use href="#i-table"/></svg><h3 id="empty-title">暂无记录</h3><p id="empty-description">有新的活动提交后，记录会显示在这里。</p></div>
+          <div class="table-foot"><p>表格长文本为预览；点击“完整详情”查看全部字段与原始内容。</p><div class="pagination"><span id="page-description">第 — 页</span><button class="button subtle" id="previous-page" disabled>上一页</button><button class="button subtle" id="next-page" disabled>下一页</button></div></div>
+        </section>
+
+        <footer class="workspace-footer"><span>MEXC · Thanksgiving Operations</span><span>服务器记录 · 时间显示为北京时间 UTC+8</span><a class="mobile-sign-out" id="sign-out-mobile" href="/admin">退出后台</a></footer>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="detail-dialog" class="modal detail-dialog" aria-labelledby="detail-title"><button class="close-button" data-close="detail-dialog" aria-label="关闭完整记录详情">×</button><p class="eyebrow" id="detail-dataset">完整记录</p><h2 id="detail-title">完整记录详情</h2><p class="modal-description">以下展示这条记录的全部业务字段，内容未做截断。</p><div id="record-fields" class="record-fields"></div><div id="raw-record" class="raw-record" hidden><label for="raw-record-text">完整记录 JSON</label><textarea id="raw-record-text" readonly rows="8"></textarea></div><div class="modal-actions"><button class="button secondary" id="copy-record">复制完整记录 JSON</button><button class="button primary" id="detail-moderate" hidden>审核这条留言</button><button class="button subtle" data-close="detail-dialog">关闭</button></div><p id="detail-feedback" class="modal-feedback" role="status" hidden></p></dialog>
+
+  <dialog id="moderation-dialog" class="modal moderation-dialog" aria-labelledby="moderation-title"><button class="close-button" data-close="moderation-dialog" aria-label="关闭留言审核">×</button><p class="eyebrow">MESSAGE REVIEW</p><h2 id="moderation-title">审核漂流瓶留言</h2><div class="review-record"><div><span>记录 ID</span><code id="review-id"></code></div><div><span>当前状态</span><strong id="review-status"></strong></div><p id="review-content"></p></div><form id="moderation-form"><fieldset><legend>设置审核状态</legend><label class="review-option"><input type="radio" name="moderation-status" value="published" required><span><strong>发布</strong><small>允许其他活动参与者搜索和打捞这条留言。</small></span></label><label class="review-option"><input type="radio" name="moderation-status" value="hidden"><span><strong>隐藏</strong><small>保留后台记录，并从公开海洋中隐藏。</small></span></label><label class="review-option"><input type="radio" name="moderation-status" value="rejected"><span><strong>拒绝</strong><small>保留拒绝状态和审核记录，不公开展示。</small></span></label></fieldset><label for="review-note">审核备注 <span class="label-optional">可选</span></label><textarea id="review-note" rows="3" maxlength="1000" placeholder="记录本次审核的原因或说明"></textarea><p id="moderation-confirmation" class="confirmation-text">请选择这条留言的新状态后确认。</p><p id="moderation-error" class="error-text" role="status" hidden></p><div class="modal-actions"><button class="button secondary" type="button" data-close="moderation-dialog">取消</button><button class="button primary" id="confirm-moderation" type="submit">确认更新状态</button></div></form></dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "mexc-gratitude-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-backend.mjs",
+    "preview": "node scripts/preview-backend.mjs",
+    "test:backend": "node qa/backend-check.mjs",
+    "cloudflare:login": "npx wrangler@4 login",
+    "cloudflare:create-db": "npx wrangler@4 d1 create mexc-thanksgiving",
+    "cloudflare:migrate": "npx wrangler@4 d1 migrations apply DB --remote",
+    "cloudflare:deploy": "npm run build && npx wrangler@4 deploy",
+    "cloudflare:dev": "npm run build && npx wrangler@4 dev",
+    "admin:credentials": "node scripts/admin-credentials.mjs",
+    "test:password": "node qa/password-auth-check.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

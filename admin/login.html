@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0057ff">
+  <title>登录后台 · MEXC 感恩节</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/login.css">
+  <script src="/admin/login.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/" aria-label="MEXC 感恩节活动首页"><img src="/assets/mexc-logo-blue.png" width="1089" height="404" alt="MEXC"></a><a class="campaign-link" href="/">查看活动页</a></header>
+  <main>
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div>
+      <p class="eyebrow">MEXC THANKSGIVING 2026</p>
+      <h1 id="login-title">登录活动后台</h1>
+      <p class="intro">管理每一份感谢，<br>让温暖在感恩海洋中传递。</p>
+      <form id="login-form">
+        <input type="hidden" name="username" value="admin" autocomplete="username">
+        <label for="admin-password">后台密码</label>
+        <div class="password-field"><input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="256" required placeholder="请输入后台密码" autofocus><button id="toggle-password" type="button" aria-controls="admin-password" aria-pressed="false">显示</button></div>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button class="submit" id="login-submit" type="submit">登录后台</button>
+      </form>
+      <p class="help">登录后可查看完整数据、导出表格和审核漂流瓶留言。</p>
+      <a class="return-link" href="/">返回感恩海洋</a>
+    </section>
+    <p class="tagline">BETTER IS BUILT. TOGETHER.</p>
+  </main>
+</body>
+</html>

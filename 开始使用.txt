@@ -1,0 +1,9 @@
+MEXC感恩节完整公开源码包
+
+把本目录内的源码文件上传到GitHub仓库即可公开查看。
+现有活动网址：https://mexc-thanksgiving-notes.mollyyoo.chatgpt.site/
+后台网址：https://mexc-thanksgiving-notes.mollyyoo.chatgpt.site/admin
+后台使用另行交付的独立密码，无需用户名。
+本公开包不含可登录密码、密码哈希、服务器会话密钥或用户数据。
+新部署请按DEPLOYMENT.md配置Cloudflare Workers和D1。
+日常操作见ADMIN_GUIDE.md。

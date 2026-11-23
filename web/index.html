@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf4ff">
+  <meta name="description" content="Better is built together. Receive a personal Thanksgiving note from your MEXC team and explore an ocean of gratitude.">
+  <meta property="og:title" content="BETTER IS BUILT. TOGETHER. — MEXC Thanksgiving">
+  <meta property="og:description" content="A thank-you from your favorite MEXC team. A little gratitude to pass on.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mexc-thanksgiving-notes.mollyyoo.chatgpt.site/">
+  <meta property="og:image" content="https://mexc-thanksgiving-notes.mollyyoo.chatgpt.site/assets/social-preview.png">
+  <meta name="twitter:image" content="https://mexc-thanksgiving-notes.mollyyoo.chatgpt.site/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BETTER IS BUILT. TOGETHER. — MEXC Thanksgiving">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./content.js" defer></script>
+  <script src="./ocean-content.js" defer></script>
+  <script src="./api.js" defer></script>
+  <script src="./app.js" defer></script>
+  <title>BETTER IS BUILT. TOGETHER. — MEXC Thanksgiving</title>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="i-x" viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.4L5.7 22H2.6l8.1-9.3L1 2h6.4l4.4 6.7L18.9 2Zm-1.1 18h1.7L6.4 3.9H4.6L17.8 20Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol></defs></svg>
+<main><div id="bib-gratitude" class="w-full" style="font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#102d69">
+
+<div class="scene">
+<div class="sand"></div>
+<div class="header"><a class="brand" href="./" aria-label="MEXC Thanksgiving home"><img id="brand-logo" src="./assets/mexc-logo-blue.png" width="1089" height="404" alt="MEXC"></a><div class="lang"><button id="bl-en" class="active">EN</button><button id="bl-zh">中文</button></div></div>
+<div class="main">
+<nav class="steps" aria-label="Your gratitude journey"><button id="step-start" class="on" aria-label="1. Make it yours" aria-current="step"><i></i></button><button id="step-letter" aria-label="2. Your letter" disabled><i></i></button><button id="step-ocean" aria-label="3. Gratitude ocean" disabled><i></i></button></nav>
+<section id="bl-start">
+ <div class="eyebrow">THANKSGIVING 2026 · BETTER IS BUILT</div>
+ <h1>BETTER IS<br><em>BUILT.</em><br>TOGETHER.</h1>
+ <p class="sub" data-en="Behind every step forward is someone worth thanking. Join the ocean of gratitude." data-zh="每一份向前的力量，都源自值得感谢的人。加入这片感恩海洋。">Behind every step forward is someone worth thanking. Join the ocean of gratitude.</p>
+ <div class="counter">
+  <div style="font-size:10px;letter-spacing:1.8px;color:#6882af;font-weight:800;margin-bottom:7px">TOGETHER, WE BUILD BETTER</div>
+  <div class="bigcount" id="bl-people">0</div>
+  <div class="counttitle" data-en="Hearts Building Better Together" data-zh="颗心，共同创造更美好的未来">Hearts Building Better Together</div>
+  <div class="countsub" data-en="Every person adds a little more to our story." data-zh="每一个你，都在让我们的故事更加完整。">Every person adds a little more to our story.</div>
+  <div class="minis">
+   <div class="mini"><strong id="bl-sent-count">0</strong><span data-en="Thank-Yous Sent Across the Ocean" data-zh="份感谢已漂向海洋">Thank-Yous Sent Across the Ocean</span><p class="count-detail" id="sent-desc"></p></div>
+   <div class="mini"><strong id="bl-open-count">0</strong><span data-en="Moments of Gratitude Discovered" data-zh="次温暖被发现">Moments of Gratitude Discovered</span><p class="count-detail" id="opened-desc"></p></div>
+  </div>
+  <div class="hint" id="counter-disclosure"></div>
+ </div>
+ <div class="skip-entry"><button id="skip-letter" class="btn2 wide" type="button"></button><p class="hint" id="skip-letter-hint"></p></div>
+ <form class="panel" id="letter-form" novalidate>
+  <label class="field" for="bl-name" data-en="What should we call you?" data-zh="我们应该怎么称呼你？">What should we call you?</label>
+  <input id="bl-name" name="nickname" maxlength="512" autocomplete="nickname" aria-describedby="bl-error name-help" required placeholder="Your nickname">
+  <p id="name-help" class="field-help"></p><p class="field-help" id="collection-notice"></p><div class="field-heading"><label id="product-label" class="field" style="margin-top:19px" data-en="Which MEXC product is your favorite?" data-zh="你最喜欢哪个 MEXC 产品？">Which MEXC product is your favorite?</label>
+  </div><div class="products" id="bl-products" role="radiogroup" aria-labelledby="product-label"><button class="product sel" type="button"><span>📈</span><div>Futures</div></button><button class="product" type="button"><span>💠</span><div>Spot</div></button><button class="product" type="button"><span>🌱</span><div>Earn</div></button><button class="product" type="button"><span>👑</span><div>VVIP</div></button><button class="product" type="button"><span>✦</span><div>MEXC AI</div></button><button class="product" type="button"><span>🤝</span><div>Referral</div></button></div>
+  <button class="btn wide" id="bl-next" data-en="Receive My Thank You Letter →" data-zh="领取我的专属感谢信 →">Receive My Thank You Letter →</button>
+  <p class="error" id="bl-error" role="alert" hidden></p>
+ </form>
+</section>
+<section id="bl-letter" class="hidden">
+ <div class="eyebrow">BUILT FOR YOU</div>
+ <h1 data-en="A LETTER&lt;br&gt;&lt;em&gt;FOR YOU.&lt;/em&gt;" data-zh="一封信，&lt;br&gt;&lt;em&gt;为你而写。&lt;/em&gt;">A LETTER<br><em>FOR YOU.</em></h1>
+ <p class="sub" data-en="A little gratitude from the people building your favorite MEXC experience." data-zh="来自 MEXC 产品团队的专属感谢。">A little gratitude from the people building your favorite MEXC experience.</p>
+ <div class="panel">
+ <div class="letter"><small>MEXC · BETTER IS BUILT</small><span class="sample-badge" id="sample-badge"></span><h2 id="bl-dear"></h2><p id="letter-headline"></p><div id="bl-body"></div><p id="bl-close"></p><p class="sig" id="bl-sign"></p></div>
+ <div class="actions"><button class="btn2" id="bl-share-letter">𝕏 Share on X</button><button class="btn" id="bl-ocean-next">Explore the Ocean →</button></div><div class="utility-actions"><button id="download"></button><button id="copy-link"></button><button id="edit-letter"></button></div><p class="hint link-disclosure" id="link-disclosure"></p>
+ </div>
+</section>
+<section id="bl-ocean" class="hidden">
+ <div class="eyebrow">BETTER IS BUILT · BY ALL OF US</div>
+ <h1 data-en="PASS THE&lt;br&gt;&lt;em&gt;GRATITUDE.&lt;/em&gt;" data-zh="让感谢，&lt;br&gt;&lt;em&gt;继续传递。&lt;/em&gt;">PASS THE<br><em>GRATITUDE.</em></h1>
+ <p class="sub" data-en="Your next message could brighten someone's day. Choose how to join the ocean." data-zh="你的一句话，也许能照亮另一个人的今天。">Your next message could brighten someone's day. Choose how to join the ocean.</p>
+ <div class="ocean-grid">
+  <button class="ocean-choice" id="bl-write-choice"><div class="bottle">🍾</div><b data-en="Send a Bottle" data-zh="投递漂流瓶">Send a Bottle</b><small data-en="Write your own thank-you." data-zh="写下自己的感谢。">Write your own thank-you.</small></button>
+  <button class="ocean-choice" id="bl-read-choice"><div class="bottle" style="animation-delay:-1.4s">🍾</div><b data-en="Find a Bottle" data-zh="打捞漂流瓶">Find a Bottle</b><small data-en="Discover someone's gratitude." data-zh="发现陌生人的温暖。">Discover someone's gratitude.</small></button>
+ </div>
+ <p class="hint" style="color:white" data-en="The ocean uses demo messages and local storage." data-zh="当前海洋使用示例留言与本地存储。">The ocean uses demo messages and local storage.</p>
+</section>
+<section id="bl-write" class="hidden">
+ <button class="back" id="bl-back-write">← Ocean</button>
+ <div class="eyebrow">SEND YOUR GRATITUDE</div>
+ <h1 data-en="MAKE SOMEONE'S&lt;br&gt;&lt;em&gt;DAY.&lt;/em&gt;" data-zh="让一个人的今天，&lt;br&gt;&lt;em&gt;更美好。&lt;/em&gt;">MAKE SOMEONE'S<br><em>DAY.</em></h1>
+ <p class="sub" data-en="A thank-you to the people or moments that made your year better." data-zh="写下那些让你的这一年变得更好的人和瞬间。">A thank-you to the people or moments that made your year better.</p>
+ <form class="panel" id="bottle-form" novalidate>
+  <div class="bottle-aliases"><div><label class="field" for="bottle-sender" id="sender-label"></label><input id="bottle-sender" name="sender" maxlength="512" autocomplete="nickname" aria-describedby="sender-help"><p class="field-help" id="sender-help"></p></div><div><label class="field" for="bottle-recipient" id="recipient-label"></label><input id="bottle-recipient" name="recipient" maxlength="512" aria-describedby="recipient-help"><p class="field-help" id="recipient-help"></p></div></div>
+  <label class="field" for="bl-message" data-en="Your message" data-zh="你的感谢">Your message</label>
+  <textarea id="bl-message" maxlength="4096" aria-describedby="bl-write-error message-help" required rows="6" placeholder="I'm grateful for..."></textarea>
+  <div class="hint" style="text-align:right"><span id="bl-char">0</span>/280</div><p class="field-help" id="message-help"></p>
+  <label style="display:flex;gap:8px;font-size:11px;color:#627aa1;line-height:1.6;margin:14px 0"><input type="checkbox" id="bl-consent" style="width:15px;flex-shrink:0;margin-top:2px"><span data-en="I agree to share this anonymously. I will not include personal information." data-zh="我同意匿名分享这封感谢信，并不包含个人敏感信息。">I agree to share this anonymously. I will not include personal information.</span></label>
+  <button class="btn wide" id="bl-send" data-en="Let My Gratitude Set Sail →" data-zh="将感谢送入大海 →">Let My Gratitude Set Sail →</button>
+  <p class="error" id="bl-write-error" role="alert" hidden></p>
+ </form>
+</section>
+<section id="bl-read" class="hidden">
+ <button class="back" id="bl-back-read">← Ocean</button>
+ <div class="eyebrow">A MESSAGE FOUND AT SEA</div>
+ <h1 data-en="KINDNESS&lt;br&gt;&lt;em&gt;FOUND YOU.&lt;/em&gt;" data-zh="一份温暖，&lt;br&gt;&lt;em&gt;恰好遇见你。&lt;/em&gt;">KINDNESS<br><em>FOUND YOU.</em></h1>
+ <p class="sub" data-en="One message, a little gratitude, and a better day." data-zh="一封信，一份感谢，让今天更美好。">One message, a little gratitude, and a better day.</p>
+ <div class="panel">
+ <form id="search-form" class="bottle-search" role="search"><label class="field" for="bottle-query" id="search-label"></label><div class="search-controls"><input id="bottle-query" type="search" maxlength="256" aria-describedby="search-scope search-status"><button class="btn" id="search-submit" type="submit"></button></div><p class="field-help" id="search-scope"></p><div class="search-summary"><p id="search-status" role="status"></p><button class="text-button" id="search-clear" type="button" hidden></button></div><ul id="search-results" class="search-results" hidden></ul><button id="search-more" class="btn2 wide" type="button" style="margin-top:12px" hidden></button></form>
+ <div class="letter"><small>FROM THE GRATITUDE OCEAN</small><p class="bottle-address" id="found-address" hidden></p><p id="bl-found-message" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><p class="sig" id="bl-author"></p><p class="provenance" id="found-source"></p></div>
+ <div class="actions"><button class="btn2" id="bl-another">Find Another</button><button class="btn" id="bl-pass">Pass It On →</button></div><div class="utility-actions bottle-link-actions"><button id="copy-found-bottle" type="button"></button><button id="share-found-bottle" type="button"></button></div><p class="hint" id="found-link-privacy"></p>
+ </div>
+</section>
+<section id="bl-done" class="hidden">
+ <div class="eyebrow">A LITTLE MORE GRATITUDE IN THE WORLD</div>
+ <h1 data-en="YOU MADE&lt;br&gt;&lt;em&gt;IT BETTER.&lt;/em&gt;" data-zh="因为你，&lt;br&gt;&lt;em&gt;世界多了一份美好。&lt;/em&gt;">YOU MADE<br><em>IT BETTER.</em></h1>
+ <div style="font-size:68px;margin:32px auto;animation:bibbob 3s ease-in-out infinite">🍾</div>
+ <div class="panel" style="text-align:center">
+ <div class="bigcount" id="bl-done-count">0</div>
+ <p class="sub" data-en="Hearts building better together — including yours." data-zh="颗心正在共同创造美好，其中也有你。">Hearts building better together — including yours.</p>
+ <p class="hint" data-en="Demo · Message saved on this device" data-zh="演示版 · 留言仅保存在本设备">Demo · Message saved on this device</p>
+ <div class="actions"><button class="btn2" id="bl-share-done">𝕏 Share</button><button class="btn" id="bl-explore">Explore More →</button></div><div class="utility-actions bottle-link-actions"><button id="copy-sent-bottle" type="button"></button><button id="share-sent-bottle" type="button"></button></div><p class="hint" id="sent-link-privacy"></p>
+ </div>
+</section><p class="storage-notice" id="storage-notice" role="status" hidden></p><p class="sr-only" id="status" role="status"></p>
+</div>
+<footer class="footer"><p>BETTER IS BUILT · TOGETHER · MEXC THANKSGIVING 2026</p><div><button id="about-button"></button><span> · </span><button id="reset-button"></button></div></footer>
+</div>
+</div>
+</main>
+  <dialog id="share-dialog" class="modal" aria-labelledby="share-title"><form method="dialog"><button class="close-button" aria-label="Close">×</button></form><span class="modal-kicker" data-t="shareKicker">A LITTLE GRATITUDE GOES A LONG WAY</span><h2 id="share-title" data-t="shareTitle">Pass the feeling on.</h2><p class="modal-description" data-t="shareDesc">Your note, ready for the timeline. Edit your post on X before publishing.</p><div class="post-preview"><div class="post-avatar">M<span>♡</span></div><div class="post-content"><strong id="post-name"></strong><span class="post-account" data-t="postAccount">Your X account</span><p id="post-text"></p><div class="post-link-preview"><span class="post-preview-leaf">✦</span><div><strong data-t="postCardTitle">A little thanks. Just for you.</strong><span>MEXC · Thanksgiving ’26</span></div></div></div></div><p class="sharing-disclosure" data-t="shareDisclosure">Your nickname and product choice will be visible in the post and shared letter link.</p><a class="button primary" id="x-intent" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-x"/></svg><span data-t="openX">Continue to X</span><svg class="icon"><use href="#i-arrow"/></svg></a><p class="modal-footnote" data-t="shareNote">Want the image in your post? Save your card and attach it on X.</p><p id="share-result" role="status" class="share-result" hidden></p></dialog>
+
+  <dialog id="about-dialog" class="modal about-modal" aria-labelledby="about-title"><form method="dialog"><button class="close-button" aria-label="Close">×</button></form><span class="modal-kicker">MEXC / THANKSGIVING ’26</span><h2 id="about-title" data-t="aboutTitle">A little context.</h2><div id="about-content"></div><button class="button primary" id="close-about" data-t="gotIt">Got it</button></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="reset-dialog" class="modal" aria-labelledby="reset-title"><h2 id="reset-title"></h2><p id="reset-description"></p><div class="actions"><button class="btn2" id="cancel-reset"></button><button class="btn" id="confirm-reset"></button></div><p class="error" id="reset-error" hidden></p></dialog>
+</body>
+</html>
