@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { createD1 } from './d1-adapter.mjs';
 import { createApp } from '../worker/index.js';
 
@@ -9,7 +9,9 @@ const password='Local-QA-Password-2026!';
 const salt=randomBytes(16).toString('hex');
 const hash='pbkdf2_sha256$100000$'+salt+'$'+pbkdf2Sync(password,Buffer.from(salt,'hex'),100000,32,'sha256').toString('hex');
 const secret=randomBytes(32).toString('hex');
-const DB=createD1({sql:await readFile(new URL('../drizzle/0000_backend.sql',import.meta.url),'utf8')});
+const migrationDir=new URL('../drizzle/',import.meta.url);
+const migrations=(await readdir(migrationDir)).filter(name=>/^\d.*\.sql$/.test(name)).sort();
+const DB=createD1({sql:(await Promise.all(migrations.map(name=>readFile(new URL(name,migrationDir),'utf8')))).join('\n')});
 const ORIGIN='https://campaign.test';
 const env={DB,ADMIN_PASSWORD_HASH:hash,ADMIN_SESSION_SECRET:secret};
 const assets={

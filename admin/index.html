@@ -43,6 +43,7 @@
       <aside class="sidebar" aria-label="数据表导航">
         <p class="eyebrow">数据管理</p>
         <nav id="dataset-nav" class="dataset-nav" aria-label="选择数据表">
+          <button class="dataset-tab" data-dataset="traffic"><svg class="icon"><use href="#i-activity"/></svg><span>访问记录</span></button>
           <button class="dataset-tab active" data-dataset="participants" aria-current="page"><svg class="icon"><use href="#i-users"/></svg><span>参与记录</span></button>
           <button class="dataset-tab" data-dataset="letters"><svg class="icon"><use href="#i-mail"/></svg><span>团队感谢信</span><span class="nav-count" data-count="letters">—</span></button>
           <button class="dataset-tab" data-dataset="bottles"><svg class="icon"><use href="#i-bottle"/></svg><span>漂流瓶留言</span><span class="nav-count" data-count="bottles">—</span></button>
@@ -53,10 +54,30 @@
       </aside>
 
       <section class="workspace" aria-labelledby="workspace-title">
-        <div class="workspace-heading"><div><p class="eyebrow">THANKSGIVING 2026</p><h1 id="workspace-title">活动数据总览</h1><p class="page-description">查看真实提交、完整记录与审核状态。</p></div><button class="button secondary" id="refresh-all"><svg class="icon"><use href="#i-refresh"/></svg><span>刷新数据</span></button></div>
+        <div class="workspace-heading"><div><p class="eyebrow">THANKSGIVING 2026</p><h1 id="workspace-title">活动数据总览</h1><p class="page-description">查看站点访问、活动参与、完整记录与审核状态。</p></div><button class="button secondary" id="refresh-all"><svg class="icon"><use href="#i-refresh"/></svg><span>刷新数据</span></button></div>
         <div class="read-status"><span class="connection-label" id="connection-label">正在读取服务器数据</span><span id="last-refreshed">尚未读取</span></div>
         <div id="summary-error" class="notice error-notice" role="status" hidden></div>
 
+        <section class="traffic-overview" aria-labelledby="traffic-title">
+          <div class="traffic-heading"><div><h2 id="traffic-title">站点访问统计</h2><p>仅后台可见 · 按北京时间统计 · 不受下方明细筛选影响</p></div><span class="traffic-badge">PV / UV</span></div>
+          <div class="summary-grid traffic-grid" aria-label="页面访问与去重浏览器统计">
+            <article class="metric accent-metric"><span>累计访问量 PV</span><strong data-traffic-metric="totals.pv">—</strong><small>公开活动页的打开与刷新次数</small></article>
+            <article class="metric"><span>今日访问量 PV</span><strong data-traffic-metric="today.pv">—</strong><small>今天 00:00 至今</small></article>
+            <article class="metric"><span>近 7 日访问量 PV</span><strong data-traffic-metric="last7Days.pv">—</strong><small>今天及之前 6 天</small></article>
+            <article class="metric"><span>累计去重浏览器 UV</span><strong data-traffic-metric="totals.uv">—</strong><small>按浏览器 Cookie 去重</small></article>
+            <article class="metric"><span>今日去重浏览器 UV</span><strong data-traffic-metric="today.uv">—</strong><small>同一浏览器今天计 1 次</small></article>
+            <article class="metric"><span>近 7 日去重浏览器 UV</span><strong data-traffic-metric="last7Days.uv">—</strong><small>同一浏览器在此期间计 1 次</small></article>
+          </div>
+          <p class="traffic-scope">从补丁启用后开始累计，历史访问无法补回。UV 为去重浏览器数，不等于真实人数。</p>
+          <div class="traffic-detail">
+            <div class="traffic-daily-heading"><h3>最近 7 日访问</h3><span>每日 PV 与 UV</span></div>
+            <table class="traffic-daily-table"><caption class="sr-only">最近七个北京时间日期的页面访问量和去重浏览器数</caption><thead><tr><th scope="col">日期</th><th scope="col">访问量 PV</th><th scope="col">浏览器 UV</th></tr></thead><tbody id="traffic-daily"><tr><td colspan="3" class="traffic-placeholder">正在读取访问统计…</td></tr></tbody></table>
+            <p id="traffic-state" class="traffic-state" role="status">正在读取服务器访问记录。</p>
+            <details class="traffic-definitions"><summary>查看统计口径</summary><p>PV 统计公开活动页成功打开的次数，刷新或再次打开会增加；页面内切换步骤不重复计数。后台、API、图片等资源请求，以及可识别的机器人和预加载请求不计入。</p><p>UV 按浏览器 Cookie 去重，不等于真实人数。更换设备、浏览器或清除 Cookie，可能被计为新的浏览器；近 7 日 UV 会跨日期去重，不等于每天 UV 相加。</p><p>访问统计从此补丁启用后累计，之前的访问无法补回。它与下方领取感谢信、投瓶等参与统计分别计算。</p></details>
+          </div>
+        </section>
+
+        <div class="activity-heading"><h2>活动参与统计</h2><p>按领信、投瓶和互动记录统计</p></div>
         <div class="summary-grid" aria-label="活动统计">
           <article class="metric"><span>参与浏览器</span><strong data-metric="participants">—</strong><small>按活动参与记录统计</small></article>
           <article class="metric"><span>已领取感谢信</span><strong data-metric="letters">—</strong><small>所有产品团队合计</small></article>

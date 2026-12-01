@@ -6,7 +6,7 @@
 
 | 包或文件 | 用途 | 是否适合公开 GitHub |
 | --- | --- | --- |
-| 完整 GitHub 源码 ZIP | 页面、后端、编译 Worker、数据库迁移、五张 CSV 空表模板、团队文案 JSON、配置示例与手册 | 是 |
+| 完整 GitHub 源码 ZIP | 页面、后端、编译 Worker、数据库迁移、六张 CSV 空表模板、团队文案 JSON、配置示例与手册 | 是 |
 | 私人后台凭据 | 登录密码、对应哈希、会话签名密钥 | 否 |
 | 数据表 CSV 模板 | 业务字段表头，不含用户记录 | 是 |
 | 实际业务数据导出、SQLite 或 D1 备份 | 参与者投稿和活动记录 | 否 |
@@ -87,7 +87,7 @@ npx wrangler@4 secret put ADMIN_SESSION_SECRET
 
 使用部署返回的实际网址打开活动首页和 `/admin`。后台输入 `admin-credentials.txt` 中的密码即可登录，无需 ChatGPT 登录。
 
-核对 `/api/health` 返回存储就绪、未登录无法读取管理数据、登录后能看到五张业务表。用隔离的预览环境检查投稿、审核、跨设备搜索与完整 CSV 导出；正式公开池只保留真实活动记录。
+核对 `/api/health` 返回存储就绪、未登录无法读取管理数据、登录后能看到六张数据表。用隔离的预览环境检查投稿、审核、跨设备搜索与完整 CSV 导出；正式公开池只保留真实活动记录。
 
 替换为自己的域名后，更新 `web/index.html` 的 `og:url`、`og:image` 和 `twitter:image`，再部署。页面生成的个人链接使用当前站点地址，社交预览图使用页面中配置的绝对地址。
 
@@ -134,3 +134,7 @@ Sites 版本使用 `.openai/hosting.json` 的项目 ID 和 D1 绑定 `DB`。平�
 实际后台密码、哈希、会话密钥、Cloudflare 或 GitHub Token、生产环境文件和用户数据都不属于公开源码。源码可以公开，实际凭据通过私有交付信息和部署平台 Secret 管理。
 
 本项目包含 Workers 部署命令，不包含已经授权的 GitHub Actions 持续部署。将代码推送 GitHub 后，不会自动创建 D1、填写环境变量或发布 Worker；按上面的步骤完成自己的部署账户设置即可。
+
+## PV 补丁升级
+
+2026-12-01 访问统计需要新增 `0001_page_views.sql`。先覆盖补丁源码，再执行 `npm run cloudflare:migrate`，然后执行 `npm run cloudflare:deploy`。已有数据、后台密码及 Secret 沿用；不要重建数据库或重新运行凭据生成。当前 Sites 托管通过标准版本发布应用追加迁移。详见 [PV_PATCH.md](PV_PATCH.md)。

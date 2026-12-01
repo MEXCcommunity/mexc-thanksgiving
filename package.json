@@ -12,7 +12,8 @@
     "cloudflare:deploy": "npm run build && npx wrangler@4 deploy",
     "cloudflare:dev": "npm run build && npx wrangler@4 dev",
     "admin:credentials": "node scripts/admin-credentials.mjs",
-    "test:password": "node qa/password-auth-check.mjs"
+    "test:password": "node qa/password-auth-check.mjs",
+    "test:pv": "node qa/pv-check.mjs"
   },
   "engines": {
     "node": ">=24.0.0"

@@ -17,6 +17,41 @@ function sameOrigin(request){const origin=request.headers.get('origin');if((orig
 const now=()=>new Date().toISOString();
 async function sha(value){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+const ANALYTICS_COOKIE='mexc_analytics_visitor';
+const DAY_MS=86400000;
+const BEIJING_OFFSET=8*60*60*1000;
+// Count only successful public document requests, never API/assets/admin traffic.
+function isPageView(request,path){
+ if(request.method!=='GET'||!['/','/index.html'].includes(path))return false;
+ const purpose=[request.headers.get('purpose'),request.headers.get('sec-purpose')].join(' ');
+ if(/prefetch|prerender/i.test(purpose))return false;
+ if(/bot\b|crawler|spider|slurp|preview|facebookexternalhit|facebot|whatsapp/i.test(request.headers.get('user-agent')||''))return false;
+ const destination=request.headers.get('sec-fetch-dest');
+ if(destination&&!['document','iframe','frame'].includes(destination))return false;
+ const accept=request.headers.get('accept');
+ return !accept||/text\/html|\*\/\*/i.test(accept);
+}
+function analyticsVisitor(request){
+ const value=request.headers.get('cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(ANALYTICS_COOKIE+'='))?.slice(ANALYTICS_COOKIE.length+1);
+ return value&&/^[a-f0-9]{64}$/.test(value)?value:token();
+}
+async function recordPageView(db,visitor,at){
+ if(!db)throw Error('Analytics storage unavailable');
+ await db.prepare('INSERT INTO page_views(id,visitor_hash,path,created_at) VALUES(?,?,?,?)').bind(crypto.randomUUID(),await sha(visitor),'/',at).run();
+}
+async function trafficSummary(db){
+ const today=new Date(Date.now()+BEIJING_OFFSET).toISOString().slice(0,10);
+ const startToday=Date.parse(today+'T00:00:00+08:00'),startWeek=startToday-6*DAY_MS,endTomorrow=startToday+DAY_MS;
+ const [totals,todayTotals,weekTotals,days]=await Promise.all([
+  db.prepare('SELECT COUNT(*) AS pv,COUNT(DISTINCT visitor_hash) AS uv,MIN(created_at) AS firstRecordedAt FROM page_views').first(),
+  db.prepare('SELECT COUNT(*) AS pv,COUNT(DISTINCT visitor_hash) AS uv FROM page_views WHERE created_at>=? AND created_at<?').bind(new Date(startToday).toISOString(),new Date(endTomorrow).toISOString()).first(),
+  db.prepare('SELECT COUNT(*) AS pv,COUNT(DISTINCT visitor_hash) AS uv FROM page_views WHERE created_at>=? AND created_at<?').bind(new Date(startWeek).toISOString(),new Date(endTomorrow).toISOString()).first(),
+  db.prepare("SELECT date(created_at,'+8 hours') AS date,COUNT(*) AS pv,COUNT(DISTINCT visitor_hash) AS uv FROM page_views WHERE created_at>=? AND created_at<? GROUP BY date(created_at,'+8 hours') ORDER BY date").bind(new Date(startWeek).toISOString(),new Date(endTomorrow).toISOString()).all()
+ ]);
+ const byDate=new Map(days.results.map(row=>[row.date,row]));
+ const daily=Array.from({length:7},(_,i)=>{const date=new Date(startWeek+i*DAY_MS+BEIJING_OFFSET).toISOString().slice(0,10),row=byDate.get(date);return {date,pv:row?.pv||0,uv:row?.uv||0};});
+ return {totals:{pv:totals.pv,uv:totals.uv},today:todayTotals,last7Days:weekTotals,daily,firstRecordedAt:totals.firstRecordedAt,timeZone:'Asia/Shanghai'};
+}
 function cookie(request){const value=request.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('mexc_campaign_session='))?.slice(22);return value&&/^[a-f0-9]{64}$/.test(value)?value:null;}
 async function participant(request,env,required=true){const value=cookie(request);const p=value?await env.DB.prepare('SELECT id,locale,created_at,last_seen_at,engaged_at FROM participants WHERE session_hash=?').bind(await sha(value)).first():null;if(!p&&required)fail(401,'SESSION_REQUIRED','请刷新页面后重试');return p;}
 async function engage(db,p,lang=p.locale){await db.prepare('UPDATE participants SET last_seen_at=?, engaged_at=COALESCE(engaged_at,?),locale=? WHERE id=?').bind(now(),now(),lang,p.id).run();}
@@ -40,6 +75,7 @@ async function passwordAdmin(request,env){const config=passwordConfig(env),value
 async function admin(request,env){if(adminMode(env)==='password')return passwordAdmin(request,env);const userId=request.headers.get('oai-authenticated-user-id'),email=request.headers.get('oai-authenticated-user-email');if(!userId||!email)fail(401,'SIGN_IN','请先登录后台');const allowed=String(env.ADMIN_EMAILS||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);if(!allowed.includes(email.trim().toLowerCase()))fail(403,'FORBIDDEN','当前账号没有后台访问权限');if(env.ADMIN_AUTH_READY!=='true')fail(503,'ADMIN_LOCKED','后台正在完成访问验证，请稍后重试');return {id:userId,email:email.trim().toLowerCase(),authMode:'chatgpt'};}
 async function audit(db,user,action,dataset=null,recordId=null,details={}){await db.prepare('INSERT INTO admin_audit(id,actor_id,actor_email,action,dataset,record_id,details_json,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),user.id,user.email,action,dataset,recordId,JSON.stringify(details),now()).run();}
 const TABLES={
+ traffic:{table:'page_views',fields:{id:'访问记录ID',visitor_hash:'匿名访问浏览器标识',path:'页面路径',created_at:'访问时间'},search:['id','visitor_hash','path']},
  participants:{table:'participants',fields:{id:'参与记录ID',locale:'语言',created_at:'首次访问时间',last_seen_at:'最近活动时间',engaged_at:'首次参与时间'},search:['id']},
  letters:{table:'letter_receipts',fields:{id:'感谢信ID',participant_id:'参与记录ID',product_id:'产品',nickname:'昵称',locale:'语言',copy_version:'文案版本',headline:'信件标题',body_json:'完整信件段落',team:'团队署名',created_at:'领取时间'},search:['id','participant_id','nickname','headline','body_json','team']},
  bottles:{table:'bottles',fields:{id:'漂流瓶ID',participant_id:'参与记录ID',text:'完整留言',sender:'发送昵称',recipient:'收件昵称或关键词',locale:'语言',consent_version:'授权说明版本',consented_at:'同意时间',status:'审核状态',created_at:'提交时间',updated_at:'更新时间',published_at:'发布时间'},search:['id','participant_id','text','sender','recipient']},
@@ -53,13 +89,13 @@ function csvCell(value){let s=value==null?'':typeof value==='object'?JSON.string
 
 export function createApp({assets={},products=[]}={}){
  const productMap=new Map(products.map(p=>[p.id,p]));
- async function handle(request,env){
+ async function handle(request,env,ctx){
   const url=new URL(request.url),path=url.pathname,db=env.DB;
   if(path.startsWith('/api/')){
    if(!db)fail(503,'STORAGE_UNAVAILABLE','数据服务暂时不可用，请稍后重试');
    if(request.method==='POST'){sameOrigin(request);}
    if(path==='/api/auth/status'){return json({authenticated:!!request.headers.get('oai-authenticated-user-id')&&!!request.headers.get('oai-authenticated-user-email')});}
-   if(path==='/api/health'){await db.prepare('SELECT id FROM participants LIMIT 1').first();return json({ok:true,storage:'ready',schemaVersion:1});}
+   if(path==='/api/health'){await Promise.all([db.prepare('SELECT id FROM participants LIMIT 1').first(),db.prepare('SELECT id FROM page_views LIMIT 1').first()]);return json({ok:true,storage:'ready',schemaVersion:2});}
    if(path==='/api/session'&&request.method==='POST'){
     const data=await body(request),existing=await participant(request,env,false);
     if(existing){await db.prepare('UPDATE participants SET last_seen_at=? WHERE id=?').bind(now(),existing.id).run();return json({participantId:existing.id});}
@@ -105,7 +141,7 @@ export function createApp({assets={},products=[]}={}){
     const user=await admin(request,env);
     if(path==='/api/admin/me')return json({authorized:true,email:user.email,authMode:user.authMode});
     if(path==='/api/admin/summary'){
-     const [p,l,b,e,products,states]=await Promise.all([db.prepare('SELECT COUNT(*) AS n FROM participants WHERE engaged_at IS NOT NULL').first(),db.prepare('SELECT COUNT(*) AS n FROM letter_receipts').first(),db.prepare("SELECT COUNT(*) AS n,SUM(status='pending') AS pending,SUM(status='published') AS published FROM bottles").first(),db.prepare("SELECT COUNT(*) AS n,SUM(type='bottle_open') AS opened,SUM(type IN ('letter_share_click','bottle_share_click','campaign_share_click')) AS shares FROM events").first(),db.prepare('SELECT product_id,COUNT(*) AS count FROM letter_receipts GROUP BY product_id ORDER BY count DESC').all(),db.prepare('SELECT status,COUNT(*) AS count FROM bottles GROUP BY status').all()]);return json({counts:{participants:p.n,letters:l.n,bottles:b.n,events:e.n,pending:b.pending||0,published:b.published||0,opened:e.opened||0,shareClicks:e.shares||0},products:products.results,statuses:states.results});
+     const [p,l,b,e,products,states,traffic]=await Promise.all([db.prepare('SELECT COUNT(*) AS n FROM participants WHERE engaged_at IS NOT NULL').first(),db.prepare('SELECT COUNT(*) AS n FROM letter_receipts').first(),db.prepare("SELECT COUNT(*) AS n,SUM(status='pending') AS pending,SUM(status='published') AS published FROM bottles").first(),db.prepare("SELECT COUNT(*) AS n,SUM(type='bottle_open') AS opened,SUM(type IN ('letter_share_click','bottle_share_click','campaign_share_click')) AS shares FROM events").first(),db.prepare('SELECT product_id,COUNT(*) AS count FROM letter_receipts GROUP BY product_id ORDER BY count DESC').all(),db.prepare('SELECT status,COUNT(*) AS count FROM bottles GROUP BY status').all(),trafficSummary(db)]);return json({counts:{participants:p.n,letters:l.n,bottles:b.n,events:e.n,pending:b.pending||0,published:b.published||0,opened:e.opened||0,shareClicks:e.shares||0},products:products.results,statuses:states.results,traffic});
     }
     if((path==='/api/admin/rows'||path==='/api/admin/export')&&request.method==='GET'){
      const dataset=url.searchParams.get('dataset')||'bottles',config=Object.hasOwn(TABLES,dataset)?TABLES[dataset]:null;if(!config)fail(400,'DATASET','数据表不存在');const {where,values}=criteria(url.searchParams,config),fields=Object.keys(config.fields),columns=fields.map(key=>({key,label:config.fields[key]}));
@@ -125,7 +161,15 @@ export function createApp({assets={},products=[]}={}){
   if(['/admin','/admin/','/admin/index.html'].includes(path)){
    try{await admin(request,env);}catch(error){if(error.status===401){if(adminMode(env)==='chatgpt')return new Response(null,{status:302,headers:{location:'/signin-with-chatgpt?return_to=%2Fadmin','cache-control':'no-store'}});loginPage=true;}else return text('<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>后台暂不可用</title><p>'+error.message+'</p><a href="/admin" target="_top">重新打开后台</a></html>',error.status||503);}
   }
-  const key=loginPage?'/admin/login.html':path==='/'?'/index.html':['/admin','/admin/'].includes(path)?'/admin/index.html':path,asset=assets[key];if(!asset)return text('Not found',404);if(!['GET','HEAD'].includes(request.method))return text('Method not allowed',405);const bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));return new Response(request.method==='HEAD'?null:bytes,{headers:{...BASE_HEADERS,'content-type':asset.type,'cache-control':key.endsWith('.html')?'private, no-store':'public, max-age=60'}});
+  const key=loginPage?'/admin/login.html':path==='/'?'/index.html':['/admin','/admin/'].includes(path)?'/admin/index.html':path,asset=assets[key];if(!asset)return text('Not found',404);if(!['GET','HEAD'].includes(request.method))return text('Method not allowed',405);
+  const bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0)),headers={...BASE_HEADERS,'content-type':asset.type,'cache-control':key.endsWith('.html')?'private, no-store':'public, max-age=60'};
+  if(asset.type.toLowerCase().startsWith('text/html')&&isPageView(request,path)){
+   const visitor=analyticsVisitor(request),at=now();
+   headers['set-cookie']=`${ANALYTICS_COOKIE}=${visitor}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${url.protocol==='https:'?'; Secure':''}`;
+   const tracking=recordPageView(db,visitor,at).catch(()=>{console.error('Page view recording failed');});
+   if(typeof ctx?.waitUntil==='function')ctx.waitUntil(tracking);else await tracking;
+  }
+  return new Response(request.method==='HEAD'?null:bytes,{headers});
  }
- return {async fetch(request,env,ctx){try{return await handle(request,env);}catch(error){if(!error.status)console.error('Request failed',error.message);return json({error:{code:error.code||'SERVER_ERROR',message:error.status?error.message:'数据服务暂时不可用，请稍后重试'}},error.status||500);}}};
+ return {async fetch(request,env,ctx){try{return await handle(request,env,ctx);}catch(error){if(!error.status)console.error('Request failed',error.message);return json({error:{code:error.code||'SERVER_ERROR',message:error.status?error.message:'数据服务暂时不可用，请稍后重试'}},error.status||500);}}};
 }

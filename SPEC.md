@@ -26,7 +26,7 @@
 | 层 | 源码或配置 | 职责 |
 | --- | --- | --- |
 | 公开前台 | `web/` | 双语页面、流程状态、表单、分享、图片导出和同源 API 请求 |
-| 管理后台 | `admin/` | 所有者总览、五张业务表、完整详情、筛选、CSV 和漂流瓶审核 |
+| 管理后台 | `admin/` | 所有者总览、六张数据表、完整详情、筛选、CSV 和漂流瓶审核 |
 | 服务 | `worker/index.js` | Worker ESM，请求验证、会话、授权、数据库访问和导出 |
 | 存储 | D1 绑定 `DB` | 持久化新记录；不依赖访客浏览器同步全局数据 |
 | 迁移 | `drizzle/0000_backend.sql`、`drizzle/meta/` | 建立表、索引和迁移版本，由部署流程应用 |
@@ -94,8 +94,8 @@
 | 后台接口 | 能力 |
 | --- | --- |
 | `GET /api/admin/me` | 当前授权管理者与授权状态 |
-| `GET /api/admin/summary` | 参与、领信、投稿、事件、待审核、已公开、打开、分享点击总览及分布 |
-| `GET /api/admin/rows` | 五个业务数据集的完整列元数据、分页行和总数 |
+| `GET /api/admin/summary` | 站点 PV/UV（traffic）、参与、领信、投稿、事件、待审核、已公开、打开、分享点击总览及分布 |
+| `GET /api/admin/rows` | 六个数据集的完整列元数据、分页行和总数 |
 | `GET /api/admin/export` | 同一筛选下全部记录和全部业务列的 CSV |
 | `POST /api/admin/bottles/:id/status` | 更新审核状态并保存审核备注与操作日志 |
 
@@ -146,3 +146,15 @@ X 分享打开可编辑的 composer，不自动发送。用户可以取消、修
 隔离本机后端检查已通过 11 项，覆盖 Cookie 会话、六产品服务端快照、幂等与会话归属、同意和字段校验、审核前隐私、审核及日志、事件与统计口径、所有者权限、来源/正文/限流保护、完整筛选与字段、CSV 中文/引号/换行/公式保护，以及超过分页和 500 行分块边界的完整导出。
 
 这些测试不向真实公开池投稿，不发布 X 帖子，模拟的是平台已经注入可信身份后的应用行为。实际发布还需单独验证线上 D1 迁移、平台身份剥离/注入、所有者登录、非所有者拒绝、前台与后台联调、移动端和社交预览。测试通过不应被表述为已完成某次上线。
+
+## 站点访问统计补丁（2026-12-01）
+
+新增 `drizzle/0001_page_views.sql` 与 schemaVersion 2；原迁移保持不变。`page_views` 字段为 `id`、`visitor_hash`、`path`、`created_at`，按访问时间和匿名浏览器标识建立索引。访问记录与参与、事件独立，不自动创建参与者或互动。
+
+服务器仅记录成功公开 HTML `GET /` 与 `GET /index.html`，路径统一存 `/`；不保存查询参数、片段、IP、User-Agent 或 Referer。使用独立 `mexc_analytics_visitor` 随机 Cookie，HttpOnly、SameSite=Lax、HTTPS Secure、有效 1 年；库中仅存该随机值的 SHA-256 摘要。它不构成后台或参与者授权。
+
+排除后台/API/静态资源、HEAD、404/405、可识别的机器人和预取请求。未识别的机器人与人工刷新可能计入，所以 PV 不等于真人数量。存储失败不会阻断公开页面，记录任务进入 Worker waitUntil，错误仅记通用信息。
+
+`/api/admin/summary` 保留原 fields，新增 `traffic: {totals:{pv,uv}, today:{pv,uv}, last7Days:{pv,uv}, daily:[{date,pv,uv}], firstRecordedAt, timeZone:"Asia/Shanghai"}`。daily 按北京时间补齐今天及前 6 日，升序；期间 UV 为整个期间去重，不能直接相加每日 UV。读取失败显示错误，不将失败伪装成零。
+
+`dataset=traffic` 接入现有受保护的 rows/export，支持 q/from/to、完整字段与 CSV。公开 `/api/stats` 合同不增加任何访问字段。后台总览不受明细筛选影响。所有历史访问均不推算、不回填。

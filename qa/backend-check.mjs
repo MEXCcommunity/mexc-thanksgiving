@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -21,7 +21,8 @@ const products = productIds.map(id => ({
     zh: { headline: `服务器选择的${id}标题`, paragraphs: [`这是服务器选择的${id}感谢信正文。`, '这是第二段正式示例内容。'] },
   },
 }));
-const DB = createD1({ sql: await readFile(resolve(root, 'drizzle/0000_backend.sql'), 'utf8') });
+const migrations=(await readdir(resolve(root,'drizzle'))).filter(name=>/^\d.*\.sql$/.test(name)).sort();
+const DB = createD1({ sql: (await Promise.all(migrations.map(name=>readFile(resolve(root,'drizzle',name),'utf8')))).join('\n') });
 const app = createApp({ assets: {}, products });
 const env = { DB, ADMIN_AUTH_MODE: 'chatgpt', ADMIN_EMAILS: 'owner@example.test', ADMIN_AUTH_READY: 'true' };
 const ownerHeaders = { 'oai-authenticated-user-id': 'site-owner-fixture', 'oai-authenticated-user-email': 'owner@example.test' };
